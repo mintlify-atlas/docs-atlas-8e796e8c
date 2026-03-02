@@ -163,7 +163,7 @@ let batch_processor = BatchLogProcessor::builder(exporter, Tokio)
 ```bash
 export OTEL_BLRP_MAX_QUEUE_SIZE=2048
 export OTEL_BLRP_MAX_EXPORT_BATCH_SIZE=512
-export OTEL_BLRP_SCHEDULE_DELAY=5000  # milliseconds
+export OTEL_BLRP_SCHEDULE_DELAY=1000  # milliseconds
 export OTEL_BLRP_EXPORT_TIMEOUT=30000  # milliseconds
 ```
 
