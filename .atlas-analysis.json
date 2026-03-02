@@ -1,0 +1,176 @@
+{
+  "projectType": "sdk-library",
+  "projectName": "OpenTelemetry Rust",
+  "projectDescription": "The Rust implementation of OpenTelemetry API and SDK for distributed tracing, metrics, and logs",
+  "theme": "aspen",
+  "primaryColor": "#425CC7",
+  "lightColor": "#4F9FFF",
+  "darkColor": "#1E3A8A",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "installation",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Core Concepts",
+            "pages": [
+              "concepts/overview",
+              "concepts/signals",
+              "concepts/resources",
+              "concepts/context-propagation"
+            ]
+          },
+          {
+            "group": "Traces",
+            "pages": [
+              "traces/overview",
+              "traces/tracers",
+              "traces/spans",
+              "traces/context",
+              "traces/sampling",
+              "traces/span-processors"
+            ]
+          },
+          {
+            "group": "Metrics",
+            "pages": [
+              "metrics/overview",
+              "metrics/meters",
+              "metrics/instruments",
+              "metrics/counter",
+              "metrics/histogram",
+              "metrics/gauge",
+              "metrics/observable-instruments",
+              "metrics/views"
+            ]
+          },
+          {
+            "group": "Logs",
+            "pages": [
+              "logs/overview",
+              "logs/bridge-api",
+              "logs/appender-log",
+              "logs/appender-tracing",
+              "logs/log-processors"
+            ]
+          },
+          {
+            "group": "Exporters",
+            "pages": [
+              "exporters/overview",
+              "exporters/otlp",
+              "exporters/prometheus",
+              "exporters/zipkin",
+              "exporters/stdout"
+            ]
+          },
+          {
+            "group": "Advanced",
+            "pages": [
+              "advanced/propagators",
+              "advanced/baggage",
+              "advanced/resource-detection",
+              "advanced/batch-processing",
+              "advanced/runtime-configuration"
+            ]
+          },
+          {
+            "group": "Examples",
+            "pages": [
+              "examples/basic-tracing",
+              "examples/basic-metrics",
+              "examples/basic-logs",
+              "examples/otlp-http",
+              "examples/otlp-grpc",
+              "examples/integration-patterns"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Core Crates",
+            "pages": [
+              "api/opentelemetry",
+              "api/opentelemetry-sdk"
+            ]
+          },
+          {
+            "group": "Exporters",
+            "pages": [
+              "api/opentelemetry-otlp",
+              "api/opentelemetry-prometheus",
+              "api/opentelemetry-zipkin",
+              "api/opentelemetry-stdout"
+            ]
+          },
+          {
+            "group": "Appenders & Utilities",
+            "pages": [
+              "api/opentelemetry-appender-log",
+              "api/opentelemetry-appender-tracing",
+              "api/opentelemetry-http",
+              "api/opentelemetry-jaeger-propagator",
+              "api/opentelemetry-semantic-conventions"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Contributing",
+        "groups": [
+          {
+            "group": "Community",
+            "pages": [
+              "contributing/overview",
+              "contributing/versioning",
+              "contributing/supported-versions"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Distributed tracing with spans and context propagation",
+    "Metrics collection with counters, histograms, and gauges",
+    "Logs bridge API with appenders for log and tracing crates",
+    "OTLP exporter for gRPC and HTTP protocols",
+    "Multiple exporters: Prometheus, Zipkin, Jaeger, and stdout",
+    "Context and baggage propagation across service boundaries",
+    "Semantic conventions for standard attribute naming",
+    "Batch and simple span/log processors",
+    "Resource detection and custom resource providers",
+    "Observable instruments for callback-based metrics"
+  ],
+  "publicApiSurface": [
+    "opentelemetry::trace::{Tracer, Span, SpanContext}",
+    "opentelemetry::metrics::{Meter, Counter, Histogram, Gauge}",
+    "opentelemetry::logs::{Logger, LogRecord}",
+    "opentelemetry::context::{Context}",
+    "opentelemetry::baggage::{Baggage}",
+    "opentelemetry::propagation::{TextMapPropagator}",
+    "opentelemetry_sdk::trace::{TracerProvider, SpanProcessor}",
+    "opentelemetry_sdk::metrics::{MeterProvider, Reader}",
+    "opentelemetry_sdk::logs::{LoggerProvider, LogProcessor}",
+    "opentelemetry_sdk::resource::{Resource}",
+    "opentelemetry_otlp::LogExporter",
+    "opentelemetry_otlp::SpanExporter",
+    "opentelemetry_otlp::MetricExporter",
+    "opentelemetry_prometheus::exporter()",
+    "opentelemetry_zipkin::Exporter",
+    "opentelemetry_stdout::SpanExporter",
+    "opentelemetry_appender_log::OpenTelemetryLogBridge",
+    "opentelemetry_appender_tracing::layer()"
+  ]
+}
