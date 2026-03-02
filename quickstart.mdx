@@ -1,80 +1,470 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+title: Quickstart
+description: Get started with OpenTelemetry Rust in minutes with a complete working example
 ---
 
-## Get started in three steps
+This guide walks you through creating a simple Rust application that emits traces, metrics, and logs using OpenTelemetry. We'll use the stdout exporter so you can see the telemetry data directly in your console.
 
-Get your documentation site running locally and make your first customization.
+## Create a new project
 
-### Step 1: Set up your local environment
+<Steps>
+  <Step title="Create a new Rust project">
+    ```bash
+    cargo new otel-quickstart
+    cd otel-quickstart
+    ```
+  </Step>
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
+  <Step title="Add dependencies">
+    Add the following to your `Cargo.toml`:
+
+    ```toml Cargo.toml
+    [package]
+    name = "otel-quickstart"
+    version = "0.1.0"
+    edition = "2021"
+
+    [dependencies]
+    opentelemetry = "0.31.0"
+    opentelemetry_sdk = "0.31.0"
+    opentelemetry-stdout = "0.31.0"
+    opentelemetry-appender-tracing = "0.31.0"
+    tracing = "0.1"
+    tracing-subscriber = { version = "0.3", features = ["registry", "std"] }
+    tokio = { version = "1.0", features = ["full"] }
+    once_cell = "1.0"
+    ```
+  </Step>
+
+  <Step title="Write the code">
+    Replace the contents of `src/main.rs` with the complete example below.
+  </Step>
+
+  <Step title="Run the application">
+    ```bash
+    cargo run
+    ```
+
+    You'll see traces, metrics, and logs printed to stdout in JSON format.
+  </Step>
+</Steps>
+
+## Complete example
+
+This example demonstrates all three telemetry signals:
+
+```rust src/main.rs
+use once_cell::sync::Lazy;
+use opentelemetry::{global, KeyValue};
+use opentelemetry::trace::Tracer;
+use opentelemetry_sdk::metrics::SdkMeterProvider;
+use opentelemetry_sdk::trace::SdkTracerProvider;
+use opentelemetry_sdk::Resource;
+
+// Define a shared resource that identifies your service
+static RESOURCE: Lazy<Resource> = Lazy::new(|| {
+    Resource::builder()
+        .with_service_name("quickstart-service")
+        .build()
+});
+
+// Initialize the tracer provider with stdout exporter
+fn init_traces() -> SdkTracerProvider {
+    let exporter = opentelemetry_stdout::SpanExporter::default();
+    let provider = SdkTracerProvider::builder()
+        .with_simple_exporter(exporter)
+        .with_resource(RESOURCE.clone())
+        .build();
+    global::set_tracer_provider(provider.clone());
+    provider
+}
+
+// Initialize the meter provider with stdout exporter
+fn init_metrics() -> SdkMeterProvider {
+    let exporter = opentelemetry_stdout::MetricExporter::default();
+    let provider = SdkMeterProvider::builder()
+        .with_periodic_exporter(exporter)
+        .with_resource(RESOURCE.clone())
+        .build();
+    global::set_meter_provider(provider.clone());
+    provider
+}
+
+// Initialize the logger provider with stdout exporter
+fn init_logs() -> opentelemetry_sdk::logs::SdkLoggerProvider {
+    use opentelemetry_appender_tracing::layer;
+    use opentelemetry_sdk::logs::SdkLoggerProvider;
+    use tracing_subscriber::prelude::*;
+
+    let exporter = opentelemetry_stdout::LogExporter::default();
+    let provider = SdkLoggerProvider::builder()
+        .with_simple_exporter(exporter)
+        .with_resource(RESOURCE.clone())
+        .build();
     
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
+    // Create a tracing bridge to route tracing logs to OpenTelemetry
+    let layer = layer::OpenTelemetryTracingBridge::new(&provider);
+    tracing_subscriber::registry().with(layer).init();
     
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
+    provider
+}
 
-### Step 2: Deploy your changes
+#[tokio::main]
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    // Initialize all telemetry providers
+    let tracer_provider = init_traces();
+    let meter_provider = init_metrics();
+    let logger_provider = init_logs();
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
+    // Get a tracer for creating spans
+    let tracer = global::tracer("quickstart");
     
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+    // Get a meter for recording metrics
+    let meter = global::meter("quickstart");
+    let counter = meter.u64_counter("requests").build();
+    let histogram = meter.f64_histogram("request_duration").build();
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+    // Create a span to represent some work
+    tracer.in_span("process_request", |cx| {
+        let span = cx.span();
+        
+        // Add attributes to the span
+        span.set_attribute(KeyValue::new("http.method", "GET"));
+        span.set_attribute(KeyValue::new("http.route", "/api/users"));
+        
+        // Add an event to the span
+        span.add_event(
+            "Processing request",
+            vec![KeyValue::new("user_id", "12345")],
+        );
+        
+        // Emit a log within the span context
+        tracing::info!(
+            user_id = "12345",
+            action = "fetch_user",
+            "User data retrieved successfully"
+        );
+        
+        // Record metrics
+        counter.add(
+            1,
+            &[
+                KeyValue::new("method", "GET"),
+                KeyValue::new("status", "200"),
+            ],
+        );
+        
+        histogram.record(
+            0.245,
+            &[
+                KeyValue::new("method", "GET"),
+                KeyValue::new("route", "/api/users"),
+            ],
+        );
+        
+        // Simulate nested work with a child span
+        tracer.in_span("database_query", |cx| {
+            let span = cx.span();
+            span.set_attribute(KeyValue::new("db.system", "postgresql"));
+            span.set_attribute(KeyValue::new("db.statement", "SELECT * FROM users WHERE id = $1"));
+            
+            tracing::debug!("Executing database query");
+        });
+    });
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+    // Shutdown providers to flush any pending telemetry
+    tracer_provider.shutdown()?;
+    meter_provider.shutdown()?;
+    logger_provider.shutdown()?;
 
-### Step 3: Go live
+    Ok(())
+}
+```
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+## Understanding the example
+
+Let's break down the key components:
+
+### Resource
+
+A resource identifies your service and provides context for all telemetry:
+
+```rust
+static RESOURCE: Lazy<Resource> = Lazy::new(|| {
+    Resource::builder()
+        .with_service_name("quickstart-service")
+        .build()
+});
+```
+
+### Providers
+
+Providers manage the lifecycle of telemetry pipelines:
+
+- **TracerProvider** - Creates tracers and manages span exporters
+- **MeterProvider** - Creates meters and manages metric exporters  
+- **LoggerProvider** - Manages log exporters and bridges to logging frameworks
+
+<Note>
+Always call `shutdown()` on providers when your application exits to ensure all telemetry is flushed.
+</Note>
+
+### Creating spans
+
+Spans represent units of work in distributed tracing:
+
+```rust
+tracer.in_span("process_request", |cx| {
+    let span = cx.span();
+    span.set_attribute(KeyValue::new("http.method", "GET"));
+    span.add_event("Processing request", vec![]);
+    // ... work happens here
+});
+```
+
+### Recording metrics
+
+Metrics track measurements over time:
+
+```rust
+let counter = meter.u64_counter("requests").build();
+counter.add(1, &[KeyValue::new("method", "GET")]);
+
+let histogram = meter.f64_histogram("request_duration").build();
+histogram.record(0.245, &[KeyValue::new("route", "/api/users")]);
+```
+
+### Emitting logs
+
+Logs provide structured event data:
+
+```rust
+tracing::info!(
+    user_id = "12345",
+    action = "fetch_user",
+    "User data retrieved successfully"
+);
+```
+
+## Metrics example
+
+Here's a focused example showing different metric instrument types:
+
+```rust src/main.rs
+use opentelemetry::{global, KeyValue};
+use opentelemetry_sdk::metrics::SdkMeterProvider;
+use opentelemetry_sdk::Resource;
+
+fn init_metrics() -> SdkMeterProvider {
+    let exporter = opentelemetry_stdout::MetricExporter::default();
+    let provider = SdkMeterProvider::builder()
+        .with_periodic_exporter(exporter)
+        .with_resource(
+            Resource::builder()
+                .with_service_name("metrics-example")
+                .build(),
+        )
+        .build();
+    global::set_meter_provider(provider.clone());
+    provider
+}
+
+#[tokio::main]
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let meter_provider = init_metrics();
+    let meter = global::meter("example");
+
+    // Counter - monotonically increasing value
+    let counter = meter.u64_counter("items_processed").build();
+    counter.add(
+        10,
+        &[
+            KeyValue::new("worker", "worker-1"),
+            KeyValue::new("status", "success"),
+        ],
+    );
+
+    // UpDownCounter - value that can increase or decrease
+    let updown_counter = meter.i64_up_down_counter("active_connections").build();
+    updown_counter.add(5, &[KeyValue::new("pool", "db-pool")]);
+    updown_counter.add(-2, &[KeyValue::new("pool", "db-pool")]);
+
+    // Histogram - statistical distribution of values
+    let histogram = meter
+        .f64_histogram("request_duration")
+        .with_description("HTTP request duration in seconds")
+        .with_boundaries(vec![0.0, 0.5, 1.0, 2.5, 5.0, 10.0])
+        .build();
+    histogram.record(
+        1.23,
+        &[
+            KeyValue::new("endpoint", "/api/users"),
+            KeyValue::new("method", "GET"),
+        ],
+    );
+
+    // Gauge - current value snapshot
+    let gauge = meter
+        .f64_gauge("cpu_usage")
+        .with_description("Current CPU usage percentage")
+        .build();
+    gauge.record(42.5, &[KeyValue::new("core", "0")]);
+
+    // Observable Counter - asynchronous observation
+    let _observable_counter = meter
+        .u64_observable_counter("total_bytes_allocated")
+        .with_callback(|observer| {
+            // This is called periodically to observe the current value
+            observer.observe(1024 * 1024, &[KeyValue::new("heap", "main")]);
+        })
+        .build();
+
+    meter_provider.shutdown()?;
+    Ok(())
+}
+```
+
+## Using OTLP exporter
+
+To send telemetry to an OpenTelemetry Collector or OTLP-compatible backend:
+
+<Steps>
+  <Step title="Update dependencies">
+    ```toml Cargo.toml
+    [dependencies]
+    opentelemetry = "0.31.0"
+    opentelemetry_sdk = "0.31.0"
+    opentelemetry-otlp = { version = "0.31.0", features = ["http-proto"] }
+    opentelemetry-appender-tracing = "0.31.0"
+    tracing = "0.1"
+    tracing-subscriber = { version = "0.3", features = ["registry", "std"] }
+    tokio = { version = "1.0", features = ["full"] }
+    ```
+  </Step>
+
+  <Step title="Replace exporter initialization">
+    ```rust
+    use opentelemetry_otlp::{SpanExporter, MetricExporter, LogExporter, Protocol};
+
+    fn init_traces() -> SdkTracerProvider {
+        let exporter = SpanExporter::builder()
+            .with_http()
+            .with_protocol(Protocol::HttpBinary)
+            .build()
+            .expect("Failed to create trace exporter");
+        
+        SdkTracerProvider::builder()
+            .with_batch_exporter(exporter)
+            .with_resource(get_resource())
+            .build()
+    }
+
+    fn init_metrics() -> SdkMeterProvider {
+        let exporter = MetricExporter::builder()
+            .with_http()
+            .with_protocol(Protocol::HttpBinary)
+            .build()
+            .expect("Failed to create metric exporter");
+        
+        SdkMeterProvider::builder()
+            .with_periodic_exporter(exporter)
+            .with_resource(get_resource())
+            .build()
+    }
+    ```
+  </Step>
+
+  <Step title="Configure endpoint (optional)">
+    By default, the OTLP exporter sends to `http://localhost:4318`. Configure a different endpoint:
+
+    ```rust
+    use opentelemetry_otlp::WithExportConfig;
+
+    let exporter = SpanExporter::builder()
+        .with_http()
+        .with_endpoint("http://your-collector:4318")
+        .build()
+        .expect("Failed to create trace exporter");
+    ```
+  </Step>
+</Steps>
+
+<Tip>
+Use `with_batch_exporter()` for production to export telemetry in batches, reducing overhead compared to `with_simple_exporter()`.
+</Tip>
+
+## Environment variables
+
+Configure OTLP exporters using environment variables:
+
+```bash
+# Endpoint for all signals
+export OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318
+
+# Signal-specific endpoints
+export OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://localhost:4318/v1/traces
+export OTEL_EXPORTER_OTLP_METRICS_ENDPOINT=http://localhost:4318/v1/metrics
+export OTEL_EXPORTER_OTLP_LOGS_ENDPOINT=http://localhost:4318/v1/logs
+
+# Headers (e.g., for authentication)
+export OTEL_EXPORTER_OTLP_HEADERS="api-key=your-key"
+
+# Protocol (http/protobuf or http/json)
+export OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
+```
+
+## Common patterns
+
+### Error handling
+
+```rust
+if let Err(e) = tracer_provider.shutdown() {
+    eprintln!("Failed to shutdown tracer provider: {}", e);
+}
+```
+
+### Context propagation
+
+```rust
+use opentelemetry::trace::TraceContextExt;
+
+tracer.in_span("outer", |cx| {
+    // Context is automatically propagated to child spans
+    let trace_id = cx.span().span_context().trace_id();
+    println!("Trace ID: {}", trace_id);
+    
+    tracer.in_span("inner", |_cx| {
+        // This span is a child of "outer"
+    });
+});
+```
+
+### Instrumentation scope
+
+```rust
+use opentelemetry::InstrumentationScope;
+
+let scope = InstrumentationScope::builder("my-library")
+    .with_version("1.0.0")
+    .with_attributes([KeyValue::new("environment", "production")])
+    .build();
+
+let tracer = global::tracer_with_scope(scope);
+```
 
 ## Next steps
 
-Now that you have your docs running, explore these key features:
-
 <CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
+  <Card title="API Reference" icon="book" href="https://docs.rs/opentelemetry">
+    Explore the complete API documentation
+  </Card>
+  <Card title="Examples" icon="code" href="https://github.com/open-telemetry/opentelemetry-rust/tree/main/examples">
+    Browse more examples in the GitHub repository
+  </Card>
+  <Card title="OTLP Configuration" icon="gear" href="https://opentelemetry.io/docs/specs/otel/protocol/exporter/">
+    Learn about OTLP exporter configuration
+  </Card>
+  <Card title="Semantic Conventions" icon="tags" href="https://opentelemetry.io/docs/specs/semconv/">
+    Use standard attribute names and values
+  </Card>
 </CardGroup>
-
-<Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
-</Note>

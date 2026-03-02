@@ -1,122 +1,156 @@
 {
   "$schema": "https://mintlify.com/docs.json",
-  "theme": "mint",
-  "name": "Mint Starter Kit",
+  "name": "OpenTelemetry Rust",
+  "theme": "aspen",
   "colors": {
-    "primary": "#16A34A",
-    "light": "#07C983",
-    "dark": "#15803D"
+    "primary": "#425CC7",
+    "light": "#4F9FFF",
+    "dark": "#1E3A8A"
   },
-  "favicon": "/favicon.svg",
+  "navbar": {
+    "primary": {
+      "type": "github",
+      "href": "https://github.com/open-telemetry/opentelemetry-rust"
+    }
+  },
+  "footer": {
+    "socials": {
+      "github": "https://github.com/open-telemetry/opentelemetry-rust"
+    }
+  },
   "navigation": {
     "tabs": [
       {
-        "tab": "Guides",
+        "tab": "Documentation",
         "groups": [
           {
-            "group": "Getting started",
+            "group": "Get Started",
             "pages": [
-              "index",
-              "quickstart",
-              "development"
+              "introduction",
+              "installation",
+              "quickstart"
             ]
           },
           {
-            "group": "Customization",
+            "group": "Core Concepts",
             "pages": [
-              "essentials/settings",
-              "essentials/navigation"
+              "concepts/overview",
+              "concepts/signals",
+              "concepts/resources",
+              "concepts/context-propagation"
             ]
           },
           {
-            "group": "Writing content",
+            "group": "Traces",
             "pages": [
-              "essentials/markdown",
-              "essentials/code",
-              "essentials/images",
-              "essentials/reusable-snippets"
+              "traces/overview",
+              "traces/tracers",
+              "traces/spans",
+              "traces/context",
+              "traces/sampling",
+              "traces/span-processors"
             ]
           },
           {
-            "group": "AI tools",
+            "group": "Metrics",
             "pages": [
-              "ai-tools/cursor",
-              "ai-tools/claude-code",
-              "ai-tools/windsurf"
+              "metrics/overview",
+              "metrics/meters",
+              "metrics/instruments",
+              "metrics/counter",
+              "metrics/histogram",
+              "metrics/gauge",
+              "metrics/observable-instruments",
+              "metrics/views"
+            ]
+          },
+          {
+            "group": "Logs",
+            "pages": [
+              "logs/overview",
+              "logs/bridge-api",
+              "logs/appender-log",
+              "logs/appender-tracing",
+              "logs/log-processors"
+            ]
+          },
+          {
+            "group": "Exporters",
+            "pages": [
+              "exporters/overview",
+              "exporters/otlp",
+              "exporters/prometheus",
+              "exporters/zipkin",
+              "exporters/stdout"
+            ]
+          },
+          {
+            "group": "Advanced",
+            "pages": [
+              "advanced/propagators",
+              "advanced/baggage",
+              "advanced/resource-detection",
+              "advanced/batch-processing",
+              "advanced/runtime-configuration"
+            ]
+          },
+          {
+            "group": "Examples",
+            "pages": [
+              "examples/basic-tracing",
+              "examples/basic-metrics",
+              "examples/basic-logs",
+              "examples/otlp-http",
+              "examples/otlp-grpc",
+              "examples/integration-patterns"
             ]
           }
         ]
       },
       {
-        "tab": "API reference",
+        "tab": "API Reference",
         "groups": [
           {
-            "group": "API documentation",
+            "group": "Core Crates",
             "pages": [
-              "api-reference/introduction"
+              "api/opentelemetry",
+              "api/opentelemetry-sdk"
             ]
           },
           {
-            "group": "Endpoint examples",
+            "group": "Exporters",
             "pages": [
-              "api-reference/endpoint/get",
-              "api-reference/endpoint/create",
-              "api-reference/endpoint/delete",
-              "api-reference/endpoint/webhook"
+              "api/opentelemetry-otlp",
+              "api/opentelemetry-prometheus",
+              "api/opentelemetry-zipkin",
+              "api/opentelemetry-stdout"
+            ]
+          },
+          {
+            "group": "Appenders & Utilities",
+            "pages": [
+              "api/opentelemetry-appender-log",
+              "api/opentelemetry-appender-tracing",
+              "api/opentelemetry-http",
+              "api/opentelemetry-jaeger-propagator",
+              "api/opentelemetry-semantic-conventions"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Contributing",
+        "groups": [
+          {
+            "group": "Community",
+            "pages": [
+              "contributing/overview",
+              "contributing/versioning",
+              "contributing/supported-versions"
             ]
           }
         ]
       }
-    ],
-    "global": {
-      "anchors": [
-        {
-          "anchor": "Documentation",
-          "href": "https://mintlify.com/docs",
-          "icon": "book-open-cover"
-        },
-        {
-          "anchor": "Blog",
-          "href": "https://mintlify.com/blog",
-          "icon": "newspaper"
-        }
-      ]
-    }
-  },
-  "logo": {
-    "light": "/logo/light.svg",
-    "dark": "/logo/dark.svg"
-  },
-  "navbar": {
-    "links": [
-      {
-        "label": "Support",
-        "href": "mailto:hi@mintlify.com"
-      }
-    ],
-    "primary": {
-      "type": "button",
-      "label": "Dashboard",
-      "href": "https://dashboard.mintlify.com"
-    }
-  },
-  "contextual": {
-    "options": [
-     "copy",
-     "view",
-     "chatgpt",
-     "claude",
-     "perplexity",
-     "mcp",
-     "cursor",
-     "vscode"
-   ]
-  },
-  "footer": {
-    "socials": {
-      "x": "https://x.com/mintlify",
-      "github": "https://github.com/mintlify",
-      "linkedin": "https://linkedin.com/company/mintlify"
-    }
+    ]
   }
 }
